@@ -1,0 +1,62 @@
+openapi: 3.0.3
+info:
+  title: Vision Service API
+  version: 1.0.0
+servers:
+  - url: /internal/v1
+paths:
+  /analyze:
+    post:
+      tags: [internal]
+      summary: Анализ фотографии растения (для plant-service)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [photoUrl, analysisType]
+              properties:
+                photoUrl: { type: string, format: uri }
+                analysisType: { type: string, enum: [IDENTIFICATION, DISEASE] }
+      responses:
+        '200':
+          description: Результат анализа
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisResult' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  schemas:
+    AnalysisResult:
+      type: object
+      properties:
+        prediction: { type: string }
+        confidence: { type: number, format: float, minimum: 0, maximum: 1 }
+        rawModelData: { type: object } # Гибкая схема для MongoDB
+    Error:
+      type: object
+      properties: { code: { type: string }, message: { type: string } }
+  responses:
+    InternalError:
+      description: Внутренняя ошибка сервиса или внешнего AI
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+# Схема асинхронного сообщения (для документации)
+x-asyncapi:
+  channels:
+    diagnosis.completed:
+      publish:
+        message:
+          payload:
+            type: object
+            properties:
+              eventId: { type: string, format: uuid }
+              eventType: { type: string, enum: [DiagnosisCompleted] }
+              occurredAt: { type: string, format: date-time }
+              payload:
+                type: object
+                properties:
+                  plantId: { type: string, format: uuid }
+                  diagnosis: { type: string }

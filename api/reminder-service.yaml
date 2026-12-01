@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: Reminder Service API
+  version: 1.0.0
+servers:
+  - url: /internal/v1
+paths:
+  /schedules:
+    post:
+      tags: [internal]
+      summary: Создать расписание задач (вызывается после CarePlanGenerated)
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plantId, tasks]
+              properties:
+                plantId: { type: string, format: uuid }
+                tasks:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action: { type: string }
+                      scheduledAt: { type: string, format: date-time }
+      responses:
+        '201': { description: Расписание создано }
+        '409': { description: Конфликт идемпотентности }
+
+components:
+  schemas:
+    Error: { type: object, properties: { code: { type: string }, message: { type: string } } }

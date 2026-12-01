@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  version: 1.0.0
+servers:
+  - url: /internal/v1
+paths:
+  /push:
+    post:
+      tags: [internal]
+      summary: Отправить push-уведомление пользователю
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, title, body]
+              properties:
+                userId: { type: string, format: uuid }
+                title: { type: string }
+                body: { type: string }
+                data: { type: object } # Дополнительные данные для приложения
+      responses:
+        '202': { description: Уведомление поставлено в очередь }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+components:
+  schemas:
+    Error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+  responses:
+    BadRequest:
+      description: Неверный формат запроса
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

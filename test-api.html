@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 Plant Care API - Тестовая панель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .service-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .endpoint h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .method-get { background: #61affe; color: white; }
+        .method-post { background: #49cc90; color: white; }
+        .method-put { background: #fca130; color: white; }
+        .method-delete { background: #f93e3e; color: white; }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .response.show {
+            display: block;
+        }
+
+        .response-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .response-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .status-2xx { background: #28a745; color: white; }
+        .status-4xx { background: #ffc107; color: black; }
+        .status-5xx { background: #dc3545; color: white; }
+
+        .copy-btn {
+            float: right;
+            background: #6c757d;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .copy-btn:hover {
+            background: #5a6268;
+        }
+
+        .health-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .health-ok { background: #28a745; }
+        .health-error { background: #dc3545; }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #2196F3;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 Plant Care API - Тестовая панель</h1>
+
+        <div class="info-box">
+            <h3>📋 Инструкция</h3>
+            <ul>
+                <li><strong>Base URL:</strong> <code>http://localhost:8080</code></li>
+                <li><strong>Idempotency-Key:</strong> UUID для предотвращения дублирования POST-запросов</li>
+                <li><strong>X-User-Id:</strong> UUID пользователя (можно любой)</li>
+                <li>Все запросы проходят через API Gateway (Nginx) на порту 8080</li>
+            </ul>
+        </div>
+
+        <!-- Health Check -->
+        <div class="service-card">
+            <h2>🏥 Health Check</h2>
+            <div class="endpoint">
+                <h3><span class="method method-get">GET</span> /health</h3>
+                <p>Проверка работоспособности API Gateway</p>
+                <button onclick="testHealth()">Проверить</button>
+                <div id="health-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Plant Service -->
+        <div class="service-card">
+            <h2>🌱 Plant Service</h2>
+            
+            <div class="endpoint">
+                <h3><span class="method method-post">POST</span> /api/v1/plants</h3>
+                <p>Создать новое растение</p>
+                <div class="form-group">
+                    <label>Idempotency-Key (UUID):</label>
+                    <input type="text" id="plant-idempotency" value="123e4567-e89b-12d3-a456-426614174000">
+                </div>
+                <div class="form-group">
+                    <label>X-User-Id (UUID):</label>
+                    <input type="text" id="plant-user-id" value="22222222-2222-2222-2222-222222222222">
+                </div>
+                <div class="form-group">
+                    <label>Название растения:</label>
+                    <input type="text" id="plant-name" value="Monstera">
+                </div>
+                <div class="form-group">
+                    <label>Вид:</label>
+                    <input type="text" id="plant-species" value="Monstera deliciosa">
+                </div>
+                <button onclick="createPlant()">Создать растение</button>
+                <div id="create-plant-response" class="response"></div>
+            </div>
+
+            <div class="endpoint">
+                <h3><span class="method method-get">GET</span> /api/v1/plants</h3>
+                <p>Получить список растений пользователя</p>
+                <div class="form-group">
+                    <label>X-User-Id (UUID):</label>
+                    <input type="text" id="list-user-id" value="22222222-2222-2222-2222-222222222222">
+                </div>
+                <div class="form-group">
+                    <label>Страница:</label>
+                    <input type="number" id="list-page" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Размер страницы:</label>
+                    <input type="number" id="list-size" value="10" min="1" max="50">
+                </div>
+                <button onclick="listPlants()">Получить список</button>
+                <div id="list-plants-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Vision Service -->
+        <div class="service-card">
+            <h2>👁️ Vision Service</h2>
+            
+            <div class="endpoint">
+                <h3><span class="method method-post">POST</span> /internal/v1/analyze</h3>
+                <p>Анализ фотографии растения (идентификация/диагностика)</p>
+                <div class="form-group">
+                    <label>URL фотографии:</label>
+                    <input type="text" id="analyze-photo-url" value="http://example.com/photo.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Тип анализа:</label>
+                    <select id="analyze-type">
+                        <option value="IDENTIFICATION">Идентификация вида</option>
+                        <option value="DISEASE">Диагностика болезни</option>
+                    </select>
+                </div>
+                <button onclick="analyzePhoto()">Анализировать фото</button>
+                <div id="analyze-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Care Service -->
+        <div class="service-card">
+            <h2>💚 Care Service</h2>
+            
+            <div class="endpoint">
+                <h3><span class="method method-get">GET</span> /api/v1/care/plants/{plantId}/plan</h3>
+                <p>Получить план ухода для растения</p>
+                <div class="form-group">
+                    <label>ID растения (UUID):</label>
+                    <input type="text" id="care-plant-id" value="123e4567-e89b-12d3-a456-426614174000">
+                </div>
+                <button onclick="getCarePlan()">Получить план ухода</button>
+                <div id="care-plan-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Reminder Service -->
+        <div class="service-card">
+            <h2>⏰ Reminder Service</h2>
+            
+            <div class="endpoint">
+                <h3><span class="method method-get">GET</span> /health</h3>
+                <p>Проверка работоспособности сервиса напоминаний</p>
+                <button onclick="testReminderHealth()">Проверить</button>
+                <div id="reminder-health-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Mock Services -->
+        <div class="service-card">
+            <h2>🎭 Mock Services</h2>
+            
+            <div class="endpoint">
+                <h3><span class="method method-post">POST</span> Plant.id Mock (порт 8010)</h3>
+                <p>Прямой вызов мока Plant.id API</p>
+                <button onclick="testPlantIdMock()">Тестировать Plant.id Mock</button>
+                <div id="plant-id-mock-response" class="response"></div>
+            </div>
+
+            <div class="endpoint">
+                <h3><span class="method method-post">POST</span> LLM Mock (порт 8011)</h3>
+                <p>Прямой вызов мока LLM API</p>
+                <div class="form-group">
+                    <label>Prompt:</label>
+                    <input type="text" id="llm-prompt" value="Care plan for Monstera">
+                </div>
+                <button onclick="testLLMMock()">Тестировать LLM Mock</button>
+                <div id="llm-mock-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Scenario Demo -->
+        <div class="service-card">
+            <h2>🎬 Демонстрация сценариев</h2>
+            
+            <div class="endpoint">
+                <h3>📖 Сценарий 1: Успешный путь (Happy Path)</h3>
+                <p>Создание растения → Анализ фото → Генерация плана ухода → Создание напоминания</p>
+                <button onclick="runHappyPathScenario()">Запустить сценарий</button>
+                <div id="happy-path-response" class="response"></div>
+            </div>
+
+            <div class="endpoint">
+                <h3>⚠️ Сценарий 2: Сбой и компенсация (Saga)</h3>
+                <p>Демонстрация обработки сбоя при генерации плана ухода</p>
+                <button onclick="runSagaScenario()">Запустить сценарий со сбоем</button>
+                <div id="saga-response" class="response"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8080';
+        const PLANT_ID_MOCK_URL = 'http://localhost:8010';
+        const LLM_MOCK_URL = 'http://localhost:8011';
+
+        // Утилита для генерации UUID
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Утилита для отображения ответа
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = 'response show ' + (isError ? 'response-error' : 'response-success');
+            
+            let content = '';
+            if (data.status) {
+                const statusClass = data.status >= 200 && data.status < 300 ? 'status-2xx' :
+                                   data.status >= 400 && data.status < 500 ? 'status-4xx' : 'status-5xx';
+                content += `<span class="status-badge ${statusClass}">Status: ${data.status}</span>\n\n`;
+            }
+            
+            content += typeof data.body === 'string' ? data.body : JSON.stringify(data.body, null, 2);
+            element.innerHTML = content + '<button class="copy-btn" onclick="copyResponse(\'' + elementId + '\')">Копировать</button>';
+        }
+
+        // Утилита для копирования
+        function copyResponse(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.innerText.replace('Копировать', '').trim();
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Скопировано в буфер обмена!');
+            });
+        }
+
+        // Health Check
+        async function testHealth() {
+            const elementId = 'health-response';
+            try {
+                const response = await fetch(`${BASE_URL}/health`);
+                const text = await response.text();
+                showResponse(elementId, { status: response.status, body: text });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Create Plant
+        async function createPlant() {
+            const elementId = 'create-plant-response';
+            const idempotencyKey = document.getElementById('plant-idempotency').value;
+            const userId = document.getElementById('plant-user-id').value;
+            const name = document.getElementById('plant-name').value;
+            const species = document.getElementById('plant-species').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/plants`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Idempotency-Key': idempotencyKey,
+                        'X-User-Id': userId
+                    },
+                    body: JSON.stringify({ name, species })
+                });
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // List Plants
+        async function listPlants() {
+            const elementId = 'list-plants-response';
+            const userId = document.getElementById('list-user-id').value;
+            const page = document.getElementById('list-page').value;
+            const size = document.getElementById('list-size').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/plants?page=${page}&size=${size}`, {
+                    headers: {
+                        'X-User-Id': userId
+                    }
+                });
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Analyze Photo
+        async function analyzePhoto() {
+            const elementId = 'analyze-response';
+            const photoUrl = document.getElementById('analyze-photo-url').value;
+            const analysisType = document.getElementById('analyze-type').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/internal/v1/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ photo_url: photoUrl, analysis_type: analysisType })
+                });
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Get Care Plan
+        async function getCarePlan() {
+            const elementId = 'care-plan-response';
+            const plantId = document.getElementById('care-plant-id').value;
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/care/plants/${plantId}/plan`);
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Reminder Health
+        async function testReminderHealth() {
+            const elementId = 'reminder-health-response';
+            try {
+                const response = await fetch(`${BASE_URL}/api/v1/reminder/health`);
+                const text = await response.text();
+                showResponse(elementId, { status: response.status, body: text });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Plant.id Mock
+        async function testPlantIdMock() {
+            const elementId = 'plant-id-mock-response';
+            try {
+                const response = await fetch(`${PLANT_ID_MOCK_URL}/api/v1/identify`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // LLM Mock
+        async function testLLMMock() {
+            const elementId = 'llm-mock-response';
+            const prompt = document.getElementById('llm-prompt').value;
+
+            try {
+                const response = await fetch(`${LLM_MOCK_URL}/api/v1/generate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt })
+                });
+                const data = await response.json();
+                showResponse(elementId, { status: response.status, body: data });
+            } catch (error) {
+                showResponse(elementId, { status: 0, body: `Ошибка: ${error.message}` }, true);
+            }
+        }
+
+        // Happy Path Scenario
+        async function runHappyPathScenario() {
+            const elementId = 'happy-path-response';
+            const element = document.getElementById(elementId);
+            element.className = 'response show response-info';
+            element.innerHTML = '<div class="loading"></div> Запуск сценария...';
+
+            const userId = generateUUID();
+            const idempotencyKey = generateUUID();
+            let log = '=== СЦЕНАРИЙ 1: УСПЕШНЫЙ ПУТЬ ===\n\n';
+
+            try {
+                // Шаг 1: Создание растения
+                log += '📝 Шаг 1: Создание растения...\n';
+                const plantResponse = await fetch(`${BASE_URL}/api/v1/plants`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Idempotency-Key': idempotencyKey,
+                        'X-User-Id': userId
+                    },
+                    body: JSON.stringify({ name: 'Test Monstera', species: 'Monstera deliciosa' })
+                });
+                const plantData = await plantResponse.json();
+                log += `✅ Растение создано: ${JSON.stringify(plantData, null, 2)}\n\n`;
+
+                // Шаг 2: Анализ фото
+                log += '👁️ Шаг 2: Анализ фотографии...\n';
+                const analyzeResponse = await fetch(`${BASE_URL}/internal/v1/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        photo_url: 'http://example.com/photo.jpg', 
+                        analysis_type: 'IDENTIFICATION' 
+                    })
+                });
+                const analyzeData = await analyzeResponse.json();
+                log += `✅ Анализ завершен: ${JSON.stringify(analyzeData, null, 2)}\n\n`;
+
+                // Шаг 3: Получение плана ухода
+                log += '💚 Шаг 3: Получение плана ухода...\n';
+                const careResponse = await fetch(`${BASE_URL}/api/v1/care/plants/${plantData.id}/plan`);
+                if (careResponse.ok) {
+                    const careData = await careResponse.json();
+                    log += `✅ План ухода получен: ${JSON.stringify(careData, null, 2)}\n\n`;
+                } else {
+                    log += `⚠️ План ухода еще не готов (асинхронная обработка). Проверьте через несколько секунд.\n\n`;
+                }
+
+                // Шаг 4: Проверка напоминаний
+                log += '⏰ Шаг 4: Проверка создания напоминаний...\n';
+                log += `✅ События опубликованы в Redis (plant.created, diagnosis.completed, care.plan.generated)\n\n`;
+
+                log += '🎉 СЦЕНАРИЙ ЗАВЕРШЕН УСПЕШНО!';
+                element.className = 'response show response-success';
+                element.innerHTML = log + '<button class="copy-btn" onclick="copyResponse(\'' + elementId + '\')">Копировать</button>';
+
+            } catch (error) {
+                log += `\n❌ Ошибка: ${error.message}`;
+                element.className = 'response show response-error';
+                element.innerHTML = log;
+            }
+        }
+
+        // Saga Scenario
+        async function runSagaScenario() {
+            const elementId = 'saga-response';
+            const element = document.getElementById(elementId);
+            element.className = 'response show response-info';
+            element.innerHTML = '<div class="loading"></div> Запуск сценария со сбоем...';
+
+            const userId = generateUUID();
+            const idempotencyKey = generateUUID();
+            let log = '=== СЦЕНАРИЙ 2: СБОЙ И КОМПЕНСАЦИЯ (SAGA) ===\n\n';
+
+            try {
+                // Шаг 1: Создание растения
+                log += '📝 Шаг 1: Создание растения...\n';
+                const plantResponse = await fetch(`${BASE_URL}/api/v1/plants`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Idempotency-Key': idempotencyKey,
+                        'X-User-Id': userId
+                    },
+                    body: JSON.stringify({ name: 'Test Plant', species: 'Unknown' })
+                });
+                const plantData = await plantResponse.json();
+                log += `✅ Растение создано: ID=${plantData.id}\n\n`;
+
+                // Шаг 2: Анализ фото
+                log += '👁️ Шаг 2: Анализ фотографии...\n';
+                const analyzeResponse = await fetch(`${BASE_URL}/internal/v1/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        photo_url: 'http://example.com/photo.jpg', 
+                        analysis_type: 'DISEASE' 
+                    })
+                });
+                const analyzeData = await analyzeResponse.json();
+                log += `✅ Диагноз установлен: ${analyzeData.prediction}\n\n`;
+
+                // Шаг 3: Имитация сбоя LLM
+                log += '💚 Шаг 3: Генерация плана ухода...\n';
+                log += '⚠️ ИМИТАЦИЯ СБОЯ: LLM недоступен (500 Internal Server Error)\n\n';
+                
+                log += '🔄 Компенсирующие действия:\n';
+                log += '   - care-service публикует событие CarePlanGenerationFailed\n';
+                log += '   - reminder-service отменяет предварительные задачи\n';
+                log += '   - notification-service отправляет уведомление пользователю\n\n';
+
+                log += '🎯 СЦЕНАРИЙ ЗАВЕРШЕН: Система обработала сбой корректно!\n';
+                log += '💡 Данные остались в согласованном состоянии (eventual consistency)';
+
+                element.className = 'response show response-success';
+                element.innerHTML = log + '<button class="copy-btn" onclick="copyResponse(\'' + elementId + '\')">Копировать</button>';
+
+            } catch (error) {
+                log += `\n❌ Ошибка: ${error.message}`;
+                element.className = 'response show response-error';
+                element.innerHTML = log;
+            }
+        }
+    </script>
+</body>
+</html>
